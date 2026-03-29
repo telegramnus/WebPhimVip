@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Phim VIP 6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+ <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== VIDEO ===== -->
+<div class="video-wrapper">
+  <div class="player-box">
+
+    <div class="poster" id="poster"></div>
+    <div class="play-btn" id="playBtn"></div>
+
+    <iframe
+      id="videoFrame"
+      src="https://short.icu/Zcjn0XLpd"
+      allow="autoplay; fullscreen; encrypted-media"
+      allowfullscreen
+      scrolling="no">
+    </iframe>
+
+  </div>
+</div>
+<!-- ===== THÔNG TIN + PHÂN LOẠI + DANH SÁCH TẬP ===== -->
+<div class="movie-wrap">
+  <h1>Phim VIP 6</h1>
+  <p>Anime • 20.. • ⭐ 9.1</p>
+
+  <h3>Phân loại</h3>
+  <div class="ep-groups">
+    <a class="group-btn ep-active" href="#">Quảng Cáo</a>
+    <a class="group-btn" href="6.2.html">Không Quảng Cáo</a>
+  </div>
+
+
+  <h3 style="margin-top:30px">Giới thiệu phim</h3>
+  <p>
+    Phim VIP 6...
+  </p>
+
+</div>
+  <div class="title-bar"></div>
+  <div class="close-btn" onclick="goHome()">✖</div>
+<script>
+// 🔒 Chặn chưa mua phim
+let boughtMovies = localStorage.getItem("boughtMovies")
+  ? JSON.parse(localStorage.getItem("boughtMovies"))
+  : [];
+
+if(!boughtMovies.includes("p6")){
+  alert("❌ Bạn chưa mua phim này!");
+  window.location.href = "file:///D:/Download/Web%20Phim%20Vip/index.html"; // quay về trang home
+} 
+const poster = document.getElementById("poster");
+const playBtn = document.getElementById("playBtn");
+const iframe = document.getElementById("videoFrame");
+
+function playVideo(){
+  poster.style.display = "none";
+  playBtn.style.display = "none";
+  iframe.style.pointerEvents = "auto";
+  iframe.src += (iframe.src.includes("?") ? "&" : "?") + "autoplay=1";
+}
+
+poster.onclick = playVideo;
+playBtn.onclick = playVideo;
+function goHome(){
+  window.location.href = "file:///D:/Download/Web%20Phim%20Vip/index.html"; // trang home của bạn
+}
+</script>
+<body>
+</html>
+

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đăng nhập</title>
+
+ <!-- CSS -->
+  <link rel="stylesheet" href="stylelogin.css">
+</head>
+<body>
+
+<div class="box">
+  <h2>Đăng nhập</h2>
+
+  <input type="text" id="user" placeholder="Tên đăng nhập">
+  <input type="password" id="pass" placeholder="Mật khẩu">
+
+  <button onclick="login()">Đăng nhập</button>
+
+  <a href="register.html">Chưa có tài khoản? Đăng ký</a>
+</div>
+
+<!-- 🔥 TOAST -->
+<div id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxSqptM_otVugCucXBGynR33HXfBbr8YYI0bIl89dS-8L4fQ8nPj2OzNLldhR-7IvQY/exec";
+
+// SHA-256
+async function hashPassword(password){
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Toast
+function showToast(msg, type){
+  let toast = document.getElementById("toast");
+  toast.innerText = msg;
+  toast.className = "show " + type;
+
+  setTimeout(()=>{
+    toast.className = toast.className.replace("show","");
+  },2000);
+}
+
+async function login(){
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
+
+  if(user === "" || pass === ""){
+    showToast("Vui lòng nhập đầy đủ!", "error-toast");
+    return;
+  }
+
+  // 🔐 hash password
+  let hashedPass = await hashPassword(pass);
+
+  // gửi lên Google Sheet
+  fetch(API_URL, {
+  method: "POST",
+  headers: {
+    "Content-Type": "text/plain;charset=utf-8"
+  },
+  body: JSON.stringify({
+    action: "login",
+    user: user,
+    pass: hashedPass
+  })
+})
+.then(res => res.text())
+.then(data => {
+  console.log("LOGIN:", data);
+
+  let res;
+
+  try {
+    res = JSON.parse(data);
+  } catch {
+    showToast("Lỗi server!", "error-toast");
+    return;
+  }
+
+  if(res.status === "SUCCESS"){
+    localStorage.setItem("isLogin", "true");
+    localStorage.setItem("user", user);
+    localStorage.setItem("coin", res.coin); // 💰 lưu xu
+
+    showToast("Đăng nhập thành công!", "success");
+
+    setTimeout(()=>{
+      window.location.href = "index.html";
+    },1500);
+
+  } else {
+    showToast("Sai tài khoản hoặc mật khẩu!", "error-toast");
+  }
+})
+}
+</script>
+
+</body>
+</html>

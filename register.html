@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đăng ký</title>
+
+ <!-- CSS -->
+  <link rel="stylesheet" href="styleregister.css">
+</head>
+<body>
+
+<div class="box">
+  <h2>Đăng ký</h2>
+
+  <input type="text" id="user" placeholder="Tên đăng nhập">
+  <input type="password" id="pass" placeholder="Mật khẩu">
+
+  <button onclick="register()">Tạo tài khoản</button>
+
+  <a href="login.html">Đã có tài khoản? Đăng nhập</a>
+</div>
+
+<!-- 🔥 TOAST -->
+<div id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxSqptM_otVugCucXBGynR33HXfBbr8YYI0bIl89dS-8L4fQ8nPj2OzNLldhR-7IvQY/exec";
+
+// 🔐 SHA-256
+async function hashPassword(password){
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Toast
+function showToast(msg, type){
+  let toast = document.getElementById("toast");
+  toast.innerText = msg;
+  toast.className = "show " + type;
+
+  setTimeout(()=>{
+    toast.className = toast.className.replace("show","");
+  },2000);
+}
+
+async function register(){
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
+
+  if(user === "" || pass === ""){
+    showToast("Vui lòng nhập đầy đủ!", "error-toast");
+    return;
+  }
+
+  // 🔐 hash mật khẩu
+  let hashedPass = await hashPassword(pass);
+
+  // lưu local (đã mã hoá)
+  localStorage.setItem("user", user);
+  localStorage.setItem("pass", hashedPass);
+
+  // gửi lên sheet
+  fetch(API_URL, {
+  method: "POST",
+  headers: {
+    "Content-Type": "text/plain;charset=utf-8"
+  },
+  body: JSON.stringify({
+    action: "register", // 🔥 BẮT BUỘC PHẢI CÓ
+    user: user,
+    pass: hashedPass
+  })
+})
+.then(res => res.text())
+.then(data => {
+  console.log("REGISTER:", data);
+
+  if(data === "EXISTS"){
+    showToast("Tài khoản đã tồn tại!", "error-toast");
+    return;
+  }
+
+  if(data === "OK"){
+    showToast("Đăng ký thành công!", "success");
+    setTimeout(()=>{
+      window.location.href = "login.html";
+    },1500);
+  } else {
+    showToast("Lỗi: " + data, "error-toast");
+  }
+})
+.catch(err => {
+  console.error("FETCH ERROR:", err);
+  showToast("Lỗi kết nối!", "error-toast");
+});
+}
+</script>
+
+</body>
+</html>
